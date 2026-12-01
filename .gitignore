@@ -1,0 +1,11 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+.vscode/
+*.iml
+
+# Secrets / datos locales
+.env
+.env.properties
+storage/
