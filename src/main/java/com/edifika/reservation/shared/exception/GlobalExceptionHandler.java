@@ -17,7 +17,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Map<String, Object>> business(BusinessException e) {
-        return ResponseEntity.status(e.getStatus()).body(Map.of("message", e.getMessage()));
+        var body = new java.util.LinkedHashMap<String, Object>(e.getDetails());
+        body.put("message", e.getMessage());
+        return ResponseEntity.status(e.getStatus()).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
