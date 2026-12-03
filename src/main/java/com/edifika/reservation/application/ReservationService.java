@@ -109,6 +109,14 @@ public class ReservationService {
             boolean mine = residential.myUnits().stream()
                     .anyMatch(u -> u.idUnit().equals(r.unitId()) && u.idBuilding().equals(area.getBuildingId()));
             if (!mine) throw BusinessException.forbidden("El departamento no te pertenece o no es de este edificio");
+            // vecino con deuda no puede reservar: cuotas vencidas con saldo de ESTE departamento (incluidas las de
+            // reservas, igual que la web). El ADMIN puede reservar aunque haya deuda.
+            var debt = payments.debtStatus(r.unitId());
+            if (debt.hasDebt()) {
+                var amount = debt.overdueAmount().setScale(2, java.math.RoundingMode.HALF_UP);
+                throw new BusinessException("Tienes cuotas vencidas por S/ " + amount.toPlainString() + ". Regulariza tu pago para reservar.", 409,
+                        java.util.Map.of("code", "DEBT_PENDING", "overdueAmount", amount, "overdueFeesCount", debt.overdueFeesCount()));
+            }
         } else {
             requireBuilding(area.getBuildingId());
             boolean exists = residential.unitsByBuilding(area.getBuildingId()).stream().anyMatch(u -> u.idUnit().equals(r.unitId()));
